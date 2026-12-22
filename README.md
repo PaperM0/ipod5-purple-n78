@@ -43,27 +43,29 @@ The build method was validated by reconstructing the P105 reference iBSS and iBE
 ## Requirements
 
 - macOS (the bundled `ipwndfu` / `irecovery2` are macOS binaries).
-- A working `purpleSLIVER.app` installation (dependencies already installed; it has successfully booted an iPad mini 1).
+- Python 2.7 at `/usr/local/bin/python` and the libusb setup that was already used to run `purpleSLIVER.app`'s A5 flow. The `ipwndfu` runtime and its libusb bottles are now included under `tools/newipwndfu/`.
 - An Arduino Uno + USB Host Shield with checkm8-a5 firmware, or an equivalent pwned-DFU setup (Pico/checkm8-a5).
 - A DCSD / purple engineering cable for the serial SysCfg step.
 - A device you own, and a backup of its current SysCfg.
 
-## Usage — option A: shell script
+The standalone script does not launch or require `purpleSLIVER.app`; the helper binaries are bundled in `tools/`.
+
+## Usage — option A: shell script (standalone)
 
 1. Put the device into **pwned DFU** with checkm8-a5. Its USB ID should contain `PWND:[CHECKM8]`.
 2. Copy this whole folder to the Mac and run:
 
    ```bash
    chmod +x run_n78_purple.sh
-   ./run_n78_purple.sh /Applications/purpleSLIVER.app
+   ./run_n78_purple.sh
    ```
 
 3. The script sends iBSS, then iBEC. After iBEC it asks you to **disconnect, wait 5 seconds, reconnect**, then press Enter to send the diag.
 4. Success is a solid purple/blue/yellow screen within 5-10 seconds. If it stays black or goes back to DFU/recovery, the diag is the first suspect.
 
-## Usage — option B: patched app copy
+## Usage — option B: patched app copy (optional, still needs the app)
 
-`make_purpleSLIVER_n78.sh` creates a copy of the app (for example at `~/Applications/purpleSLIVER-n78.app`) and replaces the three files used by the app's "iPad mini 1" A5 flow with the N78 files. The original app is not modified. Open the copy, select the A5 / iPad mini 1 flow, and follow its iBSS / iBEC / purple buttons. Keep in mind that the copy will no longer boot an actual iPad mini 1 with that flow.
+`make_purpleSLIVER_n78.sh` creates a copy of the app (for example at `~/Applications/purpleSLIVER-n78.app`) and replaces the three files used by the app's "iPad mini 1" A5 flow with the N78 files. The original app is not modified. Open the copy, select the A5 / iPad mini 1 flow, and follow its iBSS / iBEC / purple buttons. Keep in mind that the copy will no longer boot an actual iPad mini 1 with that flow. This option is only for continuing to use the original app's GUI buttons.
 
 ## After purple mode
 

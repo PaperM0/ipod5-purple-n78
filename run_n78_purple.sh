@@ -2,14 +2,9 @@
 set -euo pipefail
 
 PKG="$(cd "$(dirname "$0")" && pwd)"
-APP="${1:-/Applications/purpleSLIVER.app}"
-MASTER="$APP/Contents/Resources/Master"
-
-if [ ! -d "$MASTER" ]; then
-    echo "找不到 purpleSLIVER.app 的 Master 目录: $MASTER"
-    echo "用法: $0 [/path/to/purpleSLIVER.app]"
-    exit 1
-fi
+TOOLS="$PKG/tools"
+IPWNDFU_DIR="$TOOLS/newipwndfu"
+IRECOVERY2="$TOOLS/irecovery2"
 
 for f in iBSS.n78ap.patched iBEC.n78ap.patched.img3 diag.p105; do
     if [ ! -f "$PKG/$f" ]; then
@@ -17,6 +12,19 @@ for f in iBSS.n78ap.patched iBEC.n78ap.patched.img3 diag.p105; do
         exit 1
     fi
 done
+if [ ! -f "$IPWNDFU_DIR/ipwndfu" ] || [ ! -f "$IRECOVERY2" ]; then
+    echo "缺少工具: tools/newipwndfu/ipwndfu 或 tools/irecovery2"
+    exit 1
+fi
+
+# Keep the copied tools runnable after unzipping/git clone on macOS.
+xattr -cr "$TOOLS" 2>/dev/null || true
+chmod +x "$IPWNDFU_DIR/ipwndfu" "$IRECOVERY2" 2>/dev/null || true
+
+if [ ! -x /usr/local/bin/python ]; then
+    echo "警告: /usr/local/bin/python 不存在。ipwndfu 需要 Python 2.7；"
+    echo "      如果你之前能跑 purpleSLIVER 的 A5 流程，这个环境应该已经装好了。"
+fi
 
 WORK="$PKG"
 case "$PKG" in
@@ -27,24 +35,24 @@ case "$PKG" in
         ;;
 esac
 
-echo "=== iPod touch 5 (N78AP) purple boot ==="
+echo "=== iPod touch 5 (N78AP) purple boot (standalone) ==="
 echo "前提：设备已经用 checkm8-a5（Arduino/Pico）进入 pwned DFU。"
 echo "前两步和发送 diag 用普通 USB 线，进入紫色模式后再换 DCSD/工程线做串口读写。"
 echo
 
 read -r -p "按回车发送 iBSS ... " _
-cd "$MASTER/newipwndfu"
+cd "$IPWNDFU_DIR"
 ./ipwndfu -l "$WORK/iBSS.n78ap.patched"
 sleep 2
 
 read -r -p "按回车发送 iBEC ... " _
 cd "$WORK"
-"$MASTER/irecovery2" -f "$WORK/iBEC.n78ap.patched.img3"
+"$IRECOVERY2" -f "$WORK/iBEC.n78ap.patched.img3"
 
 echo
 echo "现在断开设备，等 5 秒，再重新接上。"
 read -r -p "重新接好后按回车发送 diag（目标：进入紫色模式）... " _
-printf '/send diag.p105\n/exit\n' | "$MASTER/irecovery2" -s
+printf '/send diag.p105\n/exit\n' | "$IRECOVERY2" -s
 
 echo
 echo "完成。设备应在 5-10 秒内显示紫色/蓝色/黄色等单色屏。"
