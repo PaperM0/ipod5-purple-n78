@@ -1,5 +1,9 @@
 # iPod touch 5 (N78AP) purple-mode boot package
 
+> ## ⚠️ UNTESTED / 未在真机上测试
+>
+> 这份包**还没有在真实的 iPod touch 5 上跑通过**。`iBSS.n78ap.patched` / `iBEC.n78ap.patched.img3` 是按 iPad mini 1 参考包逐字节对照、用 N78 6.0 原版加同款补丁得到的；`diag.p105` 仍是 iPad mini 1 的 diag，所以最后一步可能进不了紫屏。先备份 SysCfg，别拿没法恢复的机器当第一台试验机。
+
 This package is a first adaptation of the iPad mini 1 (`iPad2,5` / `P105AP`) purple-mode boot chain to the iPod touch 5 (`iPod5,1` / `N78AP`). Both use the same `S5L8942` (A5R2) SoC.
 
 ## Files
@@ -91,3 +95,9 @@ Please report:
 - the exact error from `ipwndfu` / `irecovery2`.
 
 If the diag is the blocker, the next step is to obtain an N78 (`iPod5,1`) diagnostic image or patch the P105 diag's board-specific parts against the N78 device tree.
+
+## License / 许可
+
+本仓库里的原创脚本、说明和补丁笔记使用 **PolyForm Strict License 1.0.0**（见 [LICENSE](LICENSE)）。它仅允许非商业使用，并且不允许再分发软件或分发修改版；**这不是 OSI 认可的开源许可证**。OSI 的开源定义不接受“禁止商用”的限制；MIT 会允许商用和二改；你要的“不让商用二改”对应的是这种 source-available 协议。
+
+第三方组件（如 `tools/newipwndfu` 里的 GPLv3 ipwndfu、预编译的 `irecovery2`、Apple 固件）不在此许可范围内，详见 [NOTICE.md](NOTICE.md)。特别是 GPLv3 的 `ipwndfu` 本身仍允许按 GPL 商用和修改，我们无法用 PolyForm Strict 把它也禁掉。
