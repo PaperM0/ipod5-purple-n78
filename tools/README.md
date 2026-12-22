@@ -11,4 +11,4 @@ These files were copied from the `Master` directory of `purpleSLIVER.app` so the
 
 The `newipwndfu` directory still contains a few raw iBSS files and downgrade bundles from the original app. They are not used by `run_n78_purple.sh`; the script explicitly passes `iBSS.n78ap.patched` from the package root.
 
-These tools are third-party components and are not covered by the repository's PolyForm Strict license; see `../NOTICE.md`.
+These tools are third-party components and are not covered by the repository's MIT license; they remain under their own licenses. See `../NOTICE.md`.

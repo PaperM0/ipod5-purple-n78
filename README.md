@@ -98,6 +98,6 @@ If the diag is the blocker, the next step is to obtain an N78 (`iPod5,1`) diagno
 
 ## License / 许可
 
-本仓库里的原创脚本、说明和补丁笔记使用 **PolyForm Strict License 1.0.0**（见 [LICENSE](LICENSE)）。它仅允许非商业使用，并且不允许再分发软件或分发修改版；**这不是 OSI 认可的开源许可证**。OSI 的开源定义不接受“禁止商用”的限制；MIT 会允许商用和二改；你要的“不让商用二改”对应的是这种 source-available 协议。
+本仓库里的原创脚本、说明和补丁笔记使用 **MIT License**（见 [LICENSE](LICENSE)）。MIT 允许商用、修改、再分发，保留版权和许可声明即可。
 
-第三方组件（如 `tools/newipwndfu` 里的 GPLv3 ipwndfu、预编译的 `irecovery2`、Apple 固件）不在此许可范围内，详见 [NOTICE.md](NOTICE.md)。特别是 GPLv3 的 `ipwndfu` 本身仍允许按 GPL 商用和修改，我们无法用 PolyForm Strict 把它也禁掉。
+第三方组件（如 `tools/newipwndfu` 里的 GPLv3 ipwndfu、预编译的 `irecovery2`、Apple 固件）仍归各自的原许可 / 权利人，详见 [NOTICE.md](NOTICE.md)。
