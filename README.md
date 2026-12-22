@@ -1,0 +1,91 @@
+# iPod touch 5 (N78AP) purple-mode boot package
+
+This package is a first adaptation of the iPad mini 1 (`iPad2,5` / `P105AP`) purple-mode boot chain to the iPod touch 5 (`iPod5,1` / `N78AP`). Both use the same `S5L8942` (A5R2) SoC.
+
+## Files
+
+| File | Size | SHA-256 |
+|---|---:|---|
+| `iBSS.n78ap.patched` | 69,632 | `6257217f5563842f482d1da2d8095587d3ef50926828d20ee13041da399a0a94` |
+| `iBEC.n78ap.patched.img3` | 276,760 | `b8237311862c26fefe15e4b4c3472201657d52e75b810c66a14f4c6bb7917e09` |
+| `diag.p105` | 3,145,792 | `4ac6e10fe0550c2829bd221f262973451f310c2ab511dec34a24e35c59672b25` |
+
+## What was changed
+
+Reference package: the iPad mini 1 package inside `purpleSLIVER.app`:
+
+- iBSS: `Master/newipwndfu/gdyskdhhfdgddas`
+- iBEC: `Master/kdsfhsddsajf/hfilusasjfusdds`
+- diag: `Master/kdsfhsddsajf/difugufjfjjsrqlda`
+
+The reference iBSS and iBEC were compared with the decrypted stock iOS 6.0 (10A406) images for `iPad2,5`. The reference images are the stock images with these patches:
+
+- iBSS: `ff f7 a0 fd` -> `00 20 18 60`
+- iBEC: `movs r0,#0` -> `movs r0,#5`
+- iBEC: `ff f7 42 fc` -> `00 20 18 60`
+- iBEC: `05 f0 74 fb` -> `01 20 01 20`
+- the two KBAG elements were removed from the iBEC IMG3 (its DATA is decrypted).
+
+The same transformations were applied to the stock iPod touch 5 iOS 6.0 (10A406) iBSS/iBEC:
+
+- iBSS patch offset: `0x60ec`
+- iBEC first patch offset: `0x1a780`
+- iBEC `movs r0,#0` -> `movs r0,#5` at `0x10bc`
+- iBEC second patch offset: `0x1b148`
+- KBAG elements removed and IMG3 header sizes/SHSH offset rebuilt.
+
+iOS 6.0 (10A406) N78 firmware keys used for decryption are from The Apple Wiki: https://theapplewiki.com/wiki/Keys:Sundance_10A406_(iPod5,1)
+
+The build method was validated by reconstructing the P105 reference iBSS and iBEC from the stock iOS 6.0 P105 images; both reconstructions matched the files in `purpleSLIVER.app` byte-for-byte.
+
+**Uncertain part:** `diag.p105` is still the iPad mini 1 diag. A public N78-specific diag was not found. This is the part that may need more work if the device does not reach purple mode. The iBSS/iBEC are the N78-specific parts and are the main adaptation.
+
+## Requirements
+
+- macOS (the bundled `ipwndfu` / `irecovery2` are macOS binaries).
+- A working `purpleSLIVER.app` installation (dependencies already installed; it has successfully booted an iPad mini 1).
+- An Arduino Uno + USB Host Shield with checkm8-a5 firmware, or an equivalent pwned-DFU setup (Pico/checkm8-a5).
+- A DCSD / purple engineering cable for the serial SysCfg step.
+- A device you own, and a backup of its current SysCfg.
+
+## Usage — option A: shell script
+
+1. Put the device into **pwned DFU** with checkm8-a5. Its USB ID should contain `PWND:[CHECKM8]`.
+2. Copy this whole folder to the Mac and run:
+
+   ```bash
+   chmod +x run_n78_purple.sh
+   ./run_n78_purple.sh /Applications/purpleSLIVER.app
+   ```
+
+3. The script sends iBSS, then iBEC. After iBEC it asks you to **disconnect, wait 5 seconds, reconnect**, then press Enter to send the diag.
+4. Success is a solid purple/blue/yellow screen within 5-10 seconds. If it stays black or goes back to DFU/recovery, the diag is the first suspect.
+
+## Usage — option B: patched app copy
+
+`make_purpleSLIVER_n78.sh` creates a copy of the app (for example at `~/Applications/purpleSLIVER-n78.app`) and replaces the three files used by the app's "iPad mini 1" A5 flow with the N78 files. The original app is not modified. Open the copy, select the A5 / iPad mini 1 flow, and follow its iBSS / iBEC / purple buttons. Keep in mind that the copy will no longer boot an actual iPad mini 1 with that flow.
+
+## After purple mode
+
+1. Switch to the DCSD / engineering cable.
+2. Use a serial terminal at **9600 8N1** (the same settings MagicCFG-Windows uses) or use MagicCFG / 万隆助手's serial SysCfg functions.
+3. **Back up first:** read and save `syscfg list`, `syscfg print SrNm`, `syscfg print WMac`, `syscfg print BMac`, etc.
+4. To change the serial number:
+
+   ```text
+   syscfg add SrNm <new serial>
+   ```
+
+5. Read it back with `syscfg print SrNm`, then reboot and verify. Only use a serial that corresponds to your own repaired device (for example the number on your replacement housing). Do not use this on a device you do not own, and do not use it to remove an activation lock.
+
+## If it does not work
+
+Please report:
+
+- whether iBSS sent successfully;
+- whether iBEC sent successfully;
+- whether the device re-enumerated after iBEC;
+- whether sending `diag.p105` produced any colored screen;
+- the exact error from `ipwndfu` / `irecovery2`.
+
+If the diag is the blocker, the next step is to obtain an N78 (`iPod5,1`) diagnostic image or patch the P105 diag's board-specific parts against the N78 device tree.
