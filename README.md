@@ -6,6 +6,9 @@
 
 This package is a first adaptation of the iPad mini 1 (`iPad2,5` / `P105AP`) purple-mode boot chain to the iPod touch 5 (`iPod5,1` / `N78AP`). Both use the same `S5L8942` (A5R2) SoC.
 
+- 完整原理（diags、`go` 补丁、P105 → N78 补丁表）：[PRINCIPLE.md](PRINCIPLE.md)
+- 脱敏的来源与推导记录：[PROVENANCE.md](PROVENANCE.md)
+
 ## Files
 
 | File | Size | SHA-256 |
