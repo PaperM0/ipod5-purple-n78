@@ -34,7 +34,7 @@
    - iBSS DATA 69,632 字节；iBEC DATA 274,432 字节
    - 用上下文匹配定位 N78 的等价补丁位置：iBSS `0x60ec`、iBEC `0x10bc` / `0x1a780` / `0x1b148`
 6. 对 N78 应用同语义补丁，删除 iBEC 的两个 KBAG，重建 IMG3（`full_size 276,964 → 276,760`，`data_size 276,944 → 276,740`，`shsh_offset 274,808 → 274,604`）。产出 `iBSS.n78ap.patched` 与 `iBEC.n78ap.patched.img3`。
-7. `diag.p105` 直接来自 `purpleSLIVER.app` 的 P105 diag，没有 N78 专用 diag；整包未在真实 iPod touch 5 上测试。
+7. `diag.p105` 直接来自 `purpleSLIVER.app` 的 P105 diag，没有 N78 专用 diag；整包未在真实 iPod touch 5 上测试。它的镜像内容分析见 [DIAG_ANALYSIS.md](DIAG_ANALYSIS.md)。
 8. 将 `purpleSLIVER.app` 里用到的工具抽到 `tools/`：`newipwndfu/`、`irecovery2`；之后仓库改为公开、MIT 许可，并加上 UNTESTED 警告和第三方说明。
 
 ## 校验值

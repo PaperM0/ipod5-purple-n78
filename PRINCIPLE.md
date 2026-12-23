@@ -148,6 +148,8 @@ N78 和 P105 的代码偏移不同，所以用上下文匹配找到对应位置�
 
 `diag.p105` 仍然是 iPad mini 1 的诊断镜像。公开渠道没有找到 N78 专用的 diag；所以 iBSS/iBEC 的改法虽然做过逐字节验证，但整包**还没有真正在 iPod touch 5 上跑通**。如果 iBSS/iBEC 都成功、屏幕却不紫，最可能就是 P105 diag 在 N78 上不兼容。
 
+详细拆解见 [DIAG_ANALYSIS.md](DIAG_ANALYSIS.md)：它是 Apple 2012-09-14 的 P105diag EFI 诊断固件，内部是 Anbu（EFI 引导）+ GreatDane（诊断套件）的 UEFI FFS1 固件卷，包含 `DiagShell`、`DiagUI`、`TestSystemConfig` 等 183 个 EFI 模块。Anbu 的通用表和少数驱动里有 N78 的名字，但没有发现 N78 专用的 diag 资源路径。
+
 ## 6. 执行流程和工具
 
 参考 purpleSLIVER 的 A5 流程，我们的脚本是：
