@@ -2,13 +2,13 @@
 
 > ## ⚠️ UNTESTED / 未在真机上测试
 >
-> 这份包**还没有在真实的 iPod touch 5 上跑通过**。`iBSS.n78ap.patched` / `iBEC.n78ap.patched.img3` 是按 iPad mini 1 参考包逐字节对照、用 N78 6.0 原版加同款补丁得到的；`diag.p105` 仍是 iPad mini 1 的 diag，所以最后一步可能进不了紫屏。先备份 SysCfg，别拿没法恢复的机器当第一台试验机。
+> 这份包**还没有在真实的 iPod touch 5 上跑通过**。`iBSS.n78ap.patched` / `iBEC.n78ap.patched.img3` 是按 iPad mini 1 参考包逐字节对照、用 N78 6.0 原版加同款补丁得到的；`diag-N78.img3` 是从 iPod touch 5（N78AP）10A219 工厂系统里抽出的 N78 专用诊断镜像。镜像本身是 N78 的，但整条 N78 链**没有在真机上验证过**。先备份 SysCfg，别拿没法恢复的机器当第一台试验机。
 
 This package is a first adaptation of the iPad mini 1 (`iPad2,5` / `P105AP`) purple-mode boot chain to the iPod touch 5 (`iPod5,1` / `N78AP`). Both use the same `S5L8942` (A5R2) SoC.
 
 - 完整原理（diags、`go` 补丁、P105 → N78 补丁表）：[PRINCIPLE.md](PRINCIPLE.md)
 - 脱敏的来源与推导记录：[PROVENANCE.md](PROVENANCE.md)
-- `diag.p105` 镜像分析（Anbu / GreatDane / EFI 模块）：[DIAG_ANALYSIS.md](DIAG_ANALYSIS.md)
+- `diag-N78.img3` 镜像分析（Anbu / GreatDane / EFI 模块）：[DIAG_ANALYSIS.md](DIAG_ANALYSIS.md)
 
 ## Files
 
@@ -16,11 +16,11 @@ This package is a first adaptation of the iPad mini 1 (`iPad2,5` / `P105AP`) pur
 |---|---:|---|
 | `iBSS.n78ap.patched` | 69,632 | `6257217f5563842f482d1da2d8095587d3ef50926828d20ee13041da399a0a94` |
 | `iBEC.n78ap.patched.img3` | 276,760 | `b8237311862c26fefe15e4b4c3472201657d52e75b810c66a14f4c6bb7917e09` |
-| `diag.p105` | 3,145,792 | `4ac6e10fe0550c2829bd221f262973451f310c2ab511dec34a24e35c59672b25` |
+| `diag-N78.img3` | 2,031,680 | `1694da109a2f9f727c4957dabe8f831964d382c61924899290dbd4a6fa0eeb27` |
 
 ## What was changed
 
-Reference package: the iPad mini 1 package inside `purpleSLIVER.app`:
+Reference package: the iPad mini 1 package inside `purpleSLIVER.app` (used for the iBSS/iBEC patch comparison):
 
 - iBSS: `Master/newipwndfu/gdyskdhhfdgddas`
 - iBEC: `Master/kdsfhsddsajf/hfilusasjfusdds`
@@ -46,7 +46,9 @@ iOS 6.0 (10A406) N78 firmware keys used for decryption are from The Apple Wiki: 
 
 The build method was validated by reconstructing the P105 reference iBSS and iBEC from the stock iOS 6.0 P105 images; both reconstructions matched the files in `purpleSLIVER.app` byte-for-byte.
 
-**Uncertain part:** `diag.p105` is still the iPad mini 1 diag. A public N78-specific diag was not found. This is the part that may need more work if the device does not reach purple mode. The iBSS/iBEC are the N78-specific parts and are the main adaptation.
+**N78 diag:** the earlier first build borrowed the iPad mini 1 diag. It has now been replaced with `diag-N78.img3` (2,031,680 bytes), extracted from an iPod touch 5 (N78AP) 10A219 factory/NonUI OS at `AppleInternal/Diags/bin/diag-N78.img3`. It is a GreatDane N78diag build (`N78_osxGreatDane6B05498k` / `N78_osxAnbu1A0248l`) with `ISP\N78` resources. See [DIAG_ANALYSIS.md](DIAG_ANALYSIS.md).
+
+**Test status:** the complete N78 package is **untested on real iPod touch 5 hardware**. A separate test of the iPad 3 (j1ap) purple flow with the images from `purpleSLIVER.app` reached the purple screen, but that did not use these N78 images and is not a test of this package.
 
 ## Requirements
 
@@ -68,12 +70,12 @@ The standalone script does not launch or require `purpleSLIVER.app`; the helper 
    ./run_n78_purple.sh
    ```
 
-3. The script sends iBSS, then iBEC. After iBEC it asks you to **disconnect, wait 5 seconds, reconnect**, then press Enter to send the diag.
-4. Success is a solid purple/blue/yellow screen within 5-10 seconds. If it stays black or goes back to DFU/recovery, the diag is the first suspect.
+3. The script sends iBSS, then iBEC. After iBEC it asks you to **disconnect, wait 5 seconds, reconnect**, then press Enter. It sends `diag-N78.img3` and runs `go` in the recovery shell.
+4. Success is a solid purple/blue/yellow screen within 5-10 seconds. If it stays black or goes back to DFU/recovery, report the step where it failed.
 
 ## Usage — option B: patched app copy (optional, still needs the app)
 
-`make_purpleSLIVER_n78.sh` creates a copy of the app (for example at `~/Applications/purpleSLIVER-n78.app`) and replaces the three files used by the app's "iPad mini 1" A5 flow with the N78 files. The original app is not modified. Open the copy, select the A5 / iPad mini 1 flow, and follow its iBSS / iBEC / purple buttons. Keep in mind that the copy will no longer boot an actual iPad mini 1 with that flow. This option is only for continuing to use the original app's GUI buttons.
+`make_purpleSLIVER_n78.sh` creates a copy of the app (for example at `~/Applications/purpleSLIVER-n78.app`) and replaces the three files used by the app's "iPad mini 1" A5 flow with the N78 files (including `diag-N78.img3`). The original app is not modified. Open the copy, select the A5 / iPad mini 1 flow, and follow its iBSS / iBEC / purple buttons. Keep in mind that the copy will no longer boot an actual iPad mini 1 with that flow. This option is only for continuing to use the original app's GUI buttons.
 
 ## After purple mode
 
@@ -88,6 +90,8 @@ The standalone script does not launch or require `purpleSLIVER.app`; the helper 
 
 5. Read it back with `syscfg print SrNm`, then reboot and verify. Only use a serial that corresponds to your own repaired device (for example the number on your replacement housing). Do not use this on a device you do not own, and do not use it to remove an activation lock.
 
+**Watchdog:** in the related iPad 3 purple test the diag session reset after about five minutes and returned to iOS. Have the DCSD cable and serial terminal ready **before** starting; enter the SysCfg commands promptly, and treat the purple mode as temporary.
+
 ## If it does not work
 
 Please report:
@@ -95,10 +99,10 @@ Please report:
 - whether iBSS sent successfully;
 - whether iBEC sent successfully;
 - whether the device re-enumerated after iBEC;
-- whether sending `diag.p105` produced any colored screen;
+- whether sending `diag-N78.img3` produced any colored screen;
 - the exact error from `ipwndfu` / `irecovery2`.
 
-If the diag is the blocker, the next step is to obtain an N78 (`iPod5,1`) diagnostic image or patch the P105 diag's board-specific parts against the N78 device tree.
+If the N78 chain fails, include the exact step, whether the device re-enumerated after iBEC, and whether it displayed a colored screen or reset.
 
 ## License / 许可
 

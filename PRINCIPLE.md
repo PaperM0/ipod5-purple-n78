@@ -39,7 +39,7 @@ iBEC（第二阶段 iBoot / recovery；irecovery2 -f 发送）
 通过 recovery shell 发送 diag 镜像（/send）
         |
         v
-让 iBoot 以 BOOT_DIAGS 目标跳进 diag
+执行 go，让 iBoot 以 BOOT_DIAGS 目标跳进 diag
         |
         v
 Diags 运行，屏幕变色；DCSD 串口上 syscfg 命令可用
@@ -51,7 +51,7 @@ Diags 运行，屏幕变色；DCSD 串口上 syscfg 命令可用
 |---|---|---|
 | iBSS | [`iBSS.n78ap.patched`](iBSS.n78ap.patched) | 第一阶段引导，由 `ipwndfu -l` 加载 |
 | iBEC | [`iBEC.n78ap.patched.img3`](iBEC.n78ap.patched.img3) | 第二阶段 iBoot，带 `go` 跳转补丁 |
-| diag | [`diag.p105`](diag.p105) | 诊断镜像；目前仍是 iPad mini 1 的 P105 版本 |
+| diag | [`diag-N78.img3`](diag-N78.img3) | N78 专用诊断镜像（10A219 工厂系统） |
 
 已经打进设备内存的 `iBSS`/`iBEC` 来自 `checkm8-a5` 之后的 pwned DFU 状态；`checkm8-a5` 本身由 Arduino、Pico 等硬件完成，不包含在这个包里。
 
@@ -142,13 +142,13 @@ N78 和 P105 的代码偏移不同，所以用上下文匹配找到对应位置�
 |---|---:|---|
 | `iBSS.n78ap.patched` | 69,632 | `6257217f5563842f482d1da2d8095587d3ef50926828d20ee13041da399a0a94` |
 | `iBEC.n78ap.patched.img3` | 276,760 | `b8237311862c26fefe15e4b4c3472201657d52e75b810c66a14f4c6bb7917e09` |
-| `diag.p105` | 3,145,792 | `4ac6e10fe0550c2829bd221f262973451f310c2ab511dec34a24e35c59672b25` |
+| `diag-N78.img3` | 2,031,680 | `1694da109a2f9f727c4957dabe8f831964d382c61924899290dbd4a6fa0eeb27` |
 
-### 还没解决的部分
+### 测试状态与剩余问题
 
-`diag.p105` 仍然是 iPad mini 1 的诊断镜像。公开渠道没有找到 N78 专用的 diag；所以 iBSS/iBEC 的改法虽然做过逐字节验证，但整包**还没有真正在 iPod touch 5 上跑通**。如果 iBSS/iBEC 都成功、屏幕却不紫，最可能就是 P105 diag 在 N78 上不兼容。
+N78 专用 diag 已经换进来了：`diag-N78.img3` 来自 iPod touch 5 的 10A219 工厂系统。iBSS/iBEC 的补丁做过逐字节验证，diag 镜像里的版本标记和资源路径也都是 N78diag。**但整包还没有在真实 iPod touch 5 上测试过**；剩下的问题就是把这套 N78 iBSS/iBEC + N78 diag 在零售 N78 硬件上跑一遍。
 
-详细拆解见 [DIAG_ANALYSIS.md](DIAG_ANALYSIS.md)：它是 Apple 2012-09-14 的 P105diag EFI 诊断固件，内部是 Anbu（EFI 引导）+ GreatDane（诊断套件）的 UEFI FFS1 固件卷，包含 `DiagShell`、`DiagUI`、`TestSystemConfig` 等 183 个 EFI 模块。Anbu 的通用表和少数驱动里有 N78 的名字，但没有发现 N78 专用的 diag 资源路径。
+详细拆解见 [DIAG_ANALYSIS.md](DIAG_ANALYSIS.md)：它是 N78diag 的 Anbu + GreatDane EFI FFS1 固件卷，包含 `DiagShell`、`DiagUI`、`TestSystemConfig` 等 170 个 EFI 模块，ISP 资源路径已经是 `ISP\N78`。
 
 ## 6. 执行流程和工具
 
@@ -157,12 +157,12 @@ N78 和 P105 的代码偏移不同，所以用上下文匹配找到对应位置�
 1. 硬件先通过 checkm8-a5 把设备送进 pwned DFU（USB ID 里应有 `PWND:[CHECKM8]`）。
 2. `tools/newipwndfu/ipwndfu -l iBSS.n78ap.patched`：加载 unpacked iBSS。
 3. `tools/irecovery2 -f iBEC.n78ap.patched.img3`：加载 iBEC。
-4. 按参考流程断开、等待 5 秒、重新连接。
-5. 用 `irecovery2 -s` 的 recovery shell 发送 `diag.p105`，然后退出 shell。
+4. 按参考 app 的流程等待设备重新枚举（断开、等待 5 秒、重新连接）。
+5. 用 `irecovery2 -s` 的 recovery shell 发送 `diag-N78.img3`，再发 `go`，然后退出 shell。
 
-NyanSatan 的文章里，发送 diag 后是显式发 `go` 命令。`purpleSLIVER.app` 的参考流程用的是 `/send ... /exit`（我们的脚本照搬了这一写法），它应该依赖参考 iBEC 自带的自动启动路径。如果设备没有自动进入紫屏而停在 recovery，需要补发一次 `go` 再试。
+NyanSatan 的文章在发送 diag 后显式发 `go`。`purpleSLIVER.app` 的参考命令其实是 `/send ...\ngo\n/exit`，我们的脚本同样在 `/send` 之后发 `go`。`go` 不能省：它负责让 iBoot 以 BOOT_DIAGS 目标跳转。
 
-成功时设备屏幕会变成紫色/蓝色/黄色等纯色；然后换 DCSD 工程线，在 9600 8N1 串口上操作：
+成功时设备屏幕会变成紫色/蓝色/黄色等纯色；diag 有看门狗，时间到会自动重启回系统（相关 iPad 3 测试里约 5 分钟），所以要提前接好 DCSD 工程线，在 9600 8N1 串口上操作：
 
 ```text
 syscfg list
